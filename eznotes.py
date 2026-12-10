@@ -23,6 +23,7 @@ EzNotes - 无边界悬浮阅读器 (Windows)
   Ctrl+Alt+L              切换底色
   Ctrl+Alt+P              锁定 / 解锁位置
   Ctrl+Alt+M              章节目录 (每 50 章一组折叠)
+  Ctrl+R                  预览当前页图片 (再按 / Esc 关闭, 可拖动·滚轮缩放)
   Ctrl+Alt+O              打开书籍
   Ctrl+Alt+Q              保存进度并退出
 
@@ -410,6 +411,7 @@ HWND_TOPMOST = -1
 HWND_NOTOPMOST = -2
 SWP_NOSIZE = 0x0001
 SWP_NOMOVE = 0x0002
+SWP_NOZORDER = 0x0004
 SWP_NOACTIVATE = 0x0010
 GWL_STYLE = -16
 GWL_EXSTYLE = -20
@@ -1382,13 +1384,14 @@ class App:
         'theme': 'ctrl+alt+l',
         'lock': 'ctrl+alt+p',
         'chapters': 'ctrl+alt+m',
+        'preview': 'ctrl+r',
         'open': 'ctrl+alt+o',
         'quit': 'ctrl+alt+q',
     }
     HK_ORDER = ['boss', 'next', 'prev', 'chap_next', 'chap_prev',
                 'move_up', 'move_down', 'move_left',
                 'move_right', 'font_up', 'font_down', 'theme', 'lock',
-                'chapters', 'open', 'quit']
+                'chapters', 'preview', 'open', 'quit']
     HK_LABELS = {
         'boss': '老板键 (隐藏/显示)', 'next': '下一页', 'prev': '上一页',
         'chap_next': '下一章', 'chap_prev': '上一章',
@@ -1396,7 +1399,8 @@ class App:
         'move_left': '左移窗口', 'move_right': '右移窗口',
         'font_up': '字号放大', 'font_down': '字号缩小',
         'theme': '切换底色', 'lock': '锁定/解锁位置',
-        'chapters': '章节目录', 'open': '打开书籍', 'quit': '退出',
+        'chapters': '章节目录', 'preview': '预览当前页图片',
+        'open': '打开书籍', 'quit': '退出',
     }
 
     def __init__(self, mutex_handle=None):
@@ -1420,6 +1424,7 @@ class App:
         self._teardown_done = False
         self._lib_win = None
         self._chap_win = None
+        self._preview_win = None   # 当前页图片预览窗 (无则 None)
         self._mutex = mutex_handle
         self._tray_icon_owned = False
         self._wnd_icon_owned = None
@@ -1905,6 +1910,7 @@ class App:
             has = bool(self.book)
             add(m, 201, '上一页\t' + self._hk_hint('prev'), enabled=has)
             add(m, 202, '下一页\t' + self._hk_hint('next'), enabled=has)
+            add(m, 208, '预览当前页图片\t' + self._hk_hint('preview'), enabled=has)
             add_sep(m)
             add(m, 203, '上一章\t' + self._hk_hint('chap_prev'), enabled=has)
             add(m, 204, '下一章\t' + self._hk_hint('chap_next'), enabled=has)
@@ -1966,6 +1972,7 @@ class App:
         self.cfg['history'] = hist[:30]
 
     def open_book(self, path):
+        self.close_preview()
         new_book = Book(path)
         old_book = self.book
         if old_book is not None:
@@ -2113,6 +2120,7 @@ class App:
     def goto(self, chap, page):
         if not self.book or not self.layout:
             return
+        self.close_preview()          # 换页/换章后原图已不是"当前这张", 关掉预览
         self.chap = max(0, min(chap, len(self.book.chapters) - 1))
         self.page = max(0, min(page, self.layout.page_count(self.chap) - 1))
         self._geom_anchor = None     # 跳页后以新页首为准
@@ -2132,6 +2140,7 @@ class App:
     def page_step(self, d):
         if not self.book or not self.layout:
             return
+        self.close_preview()          # 翻页即离开这张图, 预览同步关闭, 避免看到过期图片
         p = self.page + d
         if p < 0:
             if self.chap > 0:
@@ -2145,6 +2154,63 @@ class App:
         self._geom_anchor = None     # 翻页后以新页首为准
         self.save_progress()
         self.refresh()
+
+    # ---- 图片预览 (只预览"此刻翻到的这一页"里的图, 不误触发) ----
+    def current_page_image_name(self):
+        """返回当前显示页里面积最大的那张图片名; 没有图片则 None。
+
+        只读 self.chap / self.page 指向的这一页的排版块 —— 所以按快捷键时
+        弹出来的永远是"读者正看着的那一张", 不会串到上一页或别的章节。
+        """
+        if not (self.book and self.layout):
+            return None
+        try:
+            pages = self.layout.pages(self.chap)
+            if not pages:
+                return None
+            pg = pages[min(self.page, len(pages) - 1)]
+        except Exception as e:
+            log('取当前页图片失败: %r' % e)
+            return None
+        best, best_area = None, 0
+        for it in pg:
+            if it[0] == 'img' and it[1] and it[3] is not None:
+                area = max(1, it[3].width) * max(1, it[3].height)
+                if area > best_area:
+                    best, best_area = it[1], area
+        return best
+
+    def toggle_preview(self):
+        """预览热键: 当前页有图 -> 弹出大图; 已弹出 -> 关闭; 无图 -> 什么都不做"""
+        w = getattr(self, '_preview_win', None)
+        if w is not None and getattr(w, 'hwnd', None) and u32.IsWindow(w.hwnd):
+            w.close()
+            self._preview_win = None
+            return
+        self._preview_win = None
+        if self._lib_win or self._chap_win:
+            return                    # 书库/目录弹窗打开时不叠加预览
+        name = self.current_page_image_name()
+        if not name:
+            self.notify('当前页没有图片可预览')
+            return
+        try:
+            win = ImagePreviewWindow(self, name)
+            win.show()
+            self._preview_win = win
+        except Exception as e:
+            log('打开图片预览失败: %r' % e)
+            self._preview_win = None
+            self.notify('图片预览打开失败: %s' % e)
+
+    def close_preview(self):
+        w = getattr(self, '_preview_win', None)
+        self._preview_win = None
+        if w is not None:
+            try:
+                w.close()
+            except Exception:
+                pass
 
     # ---- 渲染 ----
     def _hint_font(self, px):
@@ -2369,6 +2435,8 @@ class App:
             self.open_library()
         elif mid == 207:
             self.show_chapter_menu()
+        elif mid == 208:
+            self.toggle_preview()
         elif 310 <= mid < 310 + len(THEME_ORDER):
             self.set_theme(THEME_ORDER[mid - 310])
         elif 320 <= mid < 320 + len(FONT_CHOICES):
@@ -2658,6 +2726,8 @@ class App:
             self.toggle_lock()
         elif name == 'chapters':
             self.show_chapter_menu()
+        elif name == 'preview':
+            self.toggle_preview()
         elif name == 'font_up':
             self.font_step(1)
         elif name == 'font_down':
@@ -2681,6 +2751,7 @@ class App:
     def set_hidden(self, hidden):
         if hidden:
             self._cancel_active_gestures()
+            self.close_preview()      # 老板键连大图一起藏起来
         self.hidden = hidden
         if hidden:
             u32.ShowWindow(self.hwnd, 0)
@@ -2732,6 +2803,10 @@ class App:
         if self._teardown_done:
             return
         self._teardown_done = True
+        try:
+            self.close_preview()
+        except Exception:
+            pass
         try:
             self._drag_end(save=False)
             self._move_end()
@@ -4161,6 +4236,362 @@ class MiniDialog:
             return u32.DefWindowProcW(hwnd, msg, wp, lp)
         except Exception as e:
             log('弹窗异常: %r' % e)
+            return u32.DefWindowProcW(hwnd, msg, wp, lp)
+
+
+# ================= 图片预览悬浮窗 (只预览当前页那一张; 拖动 / 滚轮缩放 / Esc 关闭) =================
+_PRV_INST = {}
+_PRV_CLS_READY = False
+_PRV_WNDPROC = None
+
+
+def _prv_dispatch(hwnd, msg, wp, lp):
+    try:
+        w = _PRV_INST.get(hwnd)
+        if w is None:
+            return u32.DefWindowProcW(hwnd, msg, wp, lp)
+        return w._proc(hwnd, msg, wp, lp)
+    except Exception as e:
+        log('预览窗分发异常: %r' % e)
+        return u32.DefWindowProcW(hwnd, msg, wp, lp)
+
+
+class ImagePreviewWindow:
+    """把「当前页」里那张插图按原始分辨率弹成可拖动、可滚轮缩放的悬浮窗。
+
+    交互:
+      - 左键拖动        移动窗口
+      - 滚轮            放大 / 缩小 (以窗口中心为锚点)
+      - 再次按预览热键 / 右键 / 双击 / Esc   关闭
+    说明: 只在打开时绑定"这一页的这一张图"; 翻页、换章、换书或按老板键都会
+          自动关闭, 所以不会出现"看着 A 页却弹出 B 页旧图"的误触发。
+    """
+
+    MIN_ZOOM = 0.06
+    MAX_ZOOM = 6.0
+    MAX_SIDE = 4200        # 窗口单边像素上限, 防止极端放大撑爆 DIB
+
+    def __init__(self, app, name):
+        self.app = app
+        self.scale = app.scale
+        self.name = name
+        self.hwnd = None
+        self._drag = None
+        self._dc = self._bmp = self._old = self._bits = None
+        self._dib_size = (0, 0)
+        self.W = self.H = 0
+        self.x = self.y = 0
+        src = app.book.image(name, 100000000)   # 原始分辨率, 不缩略
+        if src is None:
+            raise ValueError('图片解码失败')
+        if src.mode != 'RGBA':
+            src = src.convert('RGBA')
+        # 超大图先降一档做"工作副本", 缩放才跟手 (显示上限 MAX_SIDE 足够)
+        long_side = max(src.width, src.height)
+        if long_side > 3200:
+            f = 3200.0 / long_side
+            src = src.resize((max(1, int(src.width * f)),
+                              max(1, int(src.height * f))), Image.LANCZOS)
+        self.src = src
+        self.zoom = self._clamp_zoom(self._initial_zoom())
+
+    # ---- 缩放范围 ----
+    def _clamp_zoom(self, z):
+        z = max(self.MIN_ZOOM, min(self.MAX_ZOOM, float(z)))
+        maxz = self.MAX_SIDE / float(max(1, max(self.src.width, self.src.height)))
+        if z > maxz:
+            z = max(self.MIN_ZOOM, maxz)
+        return z
+
+    def _initial_zoom(self):
+        vl, vt, vr, vb = virtual_screen_rect()
+        sw, sh = max(1, vr - vl), max(1, vb - vt)
+        # 初始大小参考黄金分割 (φ≈1.618): 高度取 1/φ²≈0.382 (约屏幕三分之一),
+        # 宽度取 1/φ≈0.618 为上限。不再撑满屏幕, 想看细节再滚轮放大。
+        fit = min((sw * 0.618) / max(1, self.src.width),
+                  (sh * 0.382) / max(1, self.src.height))
+        return min(1.0, fit)     # 小图保持原始像素, 不强行放大
+
+    # ---- 绘制 ----
+    def _render(self):
+        z = self.zoom
+        iw = max(1, int(round(self.src.width * z)))
+        ih = max(1, int(round(self.src.height * z)))
+        if (iw, ih) == self.src.size:
+            scaled = self.src
+        else:
+            rs = Image.LANCZOS if (iw < self.src.width or ih < self.src.height) \
+                else Image.BICUBIC
+            scaled = self.src.resize((iw, ih), rs)
+        pad = max(2, int(round(4 * self.scale)))
+        W, H = iw + pad * 2, ih + pad * 2
+        canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(canvas)
+        radius = max(4, int(round(7 * self.scale)))
+        dr.rounded_rectangle([0, 0, W - 1, H - 1], radius=radius,
+                             fill=(26, 28, 34, 244),
+                             outline=(128, 134, 146, 215), width=1)
+        if iw >= 6 and ih >= 6:
+            mask = Image.new('L', (iw, ih), 0)
+            ImageDraw.Draw(mask).rounded_rectangle(
+                [0, 0, iw - 1, ih - 1], radius=max(2, radius - 2), fill=255)
+            canvas.paste(scaled, (pad, pad), mask)
+        else:
+            canvas.paste(scaled, (pad, pad))
+        return canvas
+
+    # ---- 分层窗口缓冲 ----
+    def _ensure_dib(self, w, h):
+        if self._dc and self._bmp and self._dib_size == (w, h):
+            return True
+        self._release_dib()
+        hdcScreen = u32.GetDC(None)
+        if not hdcScreen:
+            return False
+        try:
+            hdcMem = g32.CreateCompatibleDC(hdcScreen)
+        finally:
+            u32.ReleaseDC(None, hdcScreen)
+        if not hdcMem:
+            return False
+        bmi = BITMAPINFO()
+        bmi.bmiHeader.biSize = ctypes.sizeof(BITMAPINFOHEADER)
+        bmi.bmiHeader.biWidth = w
+        bmi.bmiHeader.biHeight = -h
+        bmi.bmiHeader.biPlanes = 1
+        bmi.bmiHeader.biBitCount = 32
+        bmi.bmiHeader.biCompression = 0
+        pv = ctypes.c_void_p()
+        bmp = g32.CreateDIBSection(hdcMem, ctypes.byref(bmi), 0,
+                                   ctypes.byref(pv), None, 0)
+        if not bmp or not pv:
+            g32.DeleteDC(hdcMem)
+            return False
+        old = g32.SelectObject(hdcMem, bmp)
+        self._dc, self._bmp, self._old, self._bits = hdcMem, bmp, old, pv
+        self._dib_size = (w, h)
+        return True
+
+    def _release_dib(self):
+        try:
+            if self._dc:
+                if self._old:
+                    g32.SelectObject(self._dc, self._old)
+                if self._bmp:
+                    g32.DeleteObject(self._bmp)
+                g32.DeleteDC(self._dc)
+        except Exception:
+            pass
+        self._dc = self._bmp = self._old = self._bits = None
+        self._dib_size = (0, 0)
+
+    def _upload(self, img):
+        if not (self.hwnd and u32.IsWindow(self.hwnd)):
+            return False
+        if img.mode != 'RGBA':
+            img = img.convert('RGBA')
+        w, h = img.size
+        if not self._ensure_dib(w, h):
+            return False
+        r, g, b, a = img.split()
+        a3 = Image.merge('RGBA', (a, a, a, Image.new('L', (w, h), 255)))
+        data = ImageChops.multiply(img, a3).tobytes('raw', 'BGRA')
+        ctypes.memmove(self._bits, data, len(data))
+        self.W, self.H = w, h
+        return True
+
+    def _blit(self):
+        if not (self.hwnd and u32.IsWindow(self.hwnd)) or not self._dc:
+            return
+        hdcScreen = u32.GetDC(None)
+        if not hdcScreen:
+            return
+        try:
+            pptDst = POINT(int(self.x), int(self.y))
+            psize = SIZE(self.W, self.H)
+            pptSrc = POINT(0, 0)
+            blend = BLENDFUNCTION(AC_SRC_OVER, 0, 255, AC_SRC_ALPHA)
+            u32.UpdateLayeredWindow(self.hwnd, hdcScreen,
+                                    ctypes.byref(pptDst), ctypes.byref(psize),
+                                    self._dc, ctypes.byref(pptSrc), 0,
+                                    ctypes.byref(blend), ULW_ALPHA)
+        finally:
+            u32.ReleaseDC(None, hdcScreen)
+
+    # ---- 位置 / 缩放 ----
+    def _initial_pos(self, W, H):
+        s = self.scale
+        mx = int(round(float(self.app.cfg['x']) * s)) + self.app.W // 2
+        my = int(round(float(self.app.cfg['y']) * s)) + self.app.H // 2
+        x, y = mx - W // 2, my - H // 2
+        vl, vt, vr, vb = virtual_screen_rect()
+        x = vl if W > (vr - vl) else max(vl, min(x, vr - W))
+        y = vt if H > (vb - vt) else max(vt, min(y, vb - H))
+        return x, y
+
+    def _clamp_pos(self, x, y):
+        """预览窗边界: 允许四边移出屏幕(大图才能看到被截断的上下左右),
+        只要屏幕内还留 keep_px 像素抓手, 就不至于把窗口拖丢。"""
+        vl, vt, vr, vb = virtual_screen_rect()
+        keep = 24
+        W, H = self.W, self.H
+        min_x = vl - max(0, W - keep)
+        max_x = vr - keep
+        min_y = vt - max(0, H - keep)
+        max_y = vb - keep
+        return max(min_x, min(int(x), max_x)), max(min_y, min(int(y), max_y))
+
+    def _move_to(self, x, y):
+        x, y = self._clamp_pos(int(x), int(y))
+        if x == self.x and y == self.y:
+            return
+        self.x, self.y = x, y
+        u32.SetWindowPos(self.hwnd, None, int(x), int(y), 0, 0,
+                         SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER)
+
+    def _set_zoom(self, factor):
+        nz = self._clamp_zoom(self.zoom * factor)
+        if abs(nz - self.zoom) < 1e-4:
+            return
+        cx, cy = self.x + self.W // 2, self.y + self.H // 2
+        self.zoom = nz
+        img = self._render()
+        if not self._upload(img):
+            return
+        self.x, self.y = self._clamp_pos(cx - self.W // 2, cy - self.H // 2)
+        self._blit()
+
+    # ---- 窗口 ----
+    def _ensure_class(self):
+        global _PRV_CLS_READY, _PRV_WNDPROC
+        if _PRV_CLS_READY:
+            return
+        _PRV_WNDPROC = WNDPROC(_prv_dispatch)
+        wc = WNDCLASSEXW()
+        wc.cbSize = ctypes.sizeof(WNDCLASSEXW)
+        wc.style = CS_DBLCLKS
+        wc.lpfnWndProc = _PRV_WNDPROC
+        wc.hInstance = k32.GetModuleHandleW(None)
+        wc.lpszClassName = 'EzNotesImgPreview'
+        wc.hCursor = u32.LoadCursorW(None, IDC_SIZEALL)
+        u32.RegisterClassExW(ctypes.byref(wc))
+        _PRV_CLS_READY = True
+
+    def _foreground(self):
+        attached = False
+        tid_fg = 0
+        tid_me = k32.GetCurrentThreadId()
+        try:
+            fg = u32.GetForegroundWindow()
+            tid_fg = u32.GetWindowThreadProcessId(fg, None) if fg else 0
+            if tid_fg and tid_fg != tid_me:
+                attached = bool(u32.AttachThreadInput(tid_me, tid_fg, True))
+            u32.SetForegroundWindow(self.hwnd)
+            u32.SetFocus(self.hwnd)
+        except Exception as e:
+            log('预览前台失败: %r' % e)
+        finally:
+            if attached:
+                u32.AttachThreadInput(tid_me, tid_fg, False)
+
+    def show(self):
+        self._ensure_class()
+        self.hwnd = u32.CreateWindowExW(
+            WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
+            'EzNotesImgPreview', '图片预览', WS_POPUP,
+            0, 0, 16, 16, None, None, k32.GetModuleHandleW(None), None)
+        if not self.hwnd:
+            raise OSError('预览窗口创建失败 err=%d' % ctypes.get_last_error())
+        _PRV_INST[self.hwnd] = self
+        if not self._upload(self._render()):
+            self.close()
+            raise OSError('预览缓冲初始化失败')
+        self.x, self.y = self._initial_pos(self.W, self.H)
+        self._blit()
+        u32.ShowWindow(self.hwnd, 8)                # SW_SHOWNA
+        # 抢焦点, 这样滚轮缩放和 Esc 关闭才收得到 (全局热键不受影响)
+        self._foreground()
+
+    def close(self):
+        h = self.hwnd
+        self.hwnd = None
+        _PRV_INST.pop(h, None)
+        self._release_dib()
+        if getattr(self.app, '_preview_win', None) is self:
+            self.app._preview_win = None
+        if h and u32.IsWindow(h):
+            u32.DestroyWindow(h)
+
+    def _end_drag(self, release=True):
+        if self._drag is None:
+            return
+        self._drag = None
+        if release and u32.GetCapture() == self.hwnd:
+            u32.ReleaseCapture()
+
+    # ---- 消息 ----
+    def _proc(self, hwnd, msg, wp, lp):
+        try:
+            if msg == WM_LBUTTONDOWN:
+                pt = POINT()
+                u32.GetCursorPos(ctypes.byref(pt))
+                self._drag = (pt.x, pt.y, self.x, self.y)
+                u32.SetCapture(hwnd)
+                return 0
+            if msg == WM_MOUSEMOVE:
+                if self._drag:
+                    d = self._drag
+                    pt = POINT()
+                    u32.GetCursorPos(ctypes.byref(pt))
+                    self._move_to(d[2] + (pt.x - d[0]), d[3] + (pt.y - d[1]))
+                return 0
+            if msg == WM_LBUTTONUP:
+                self._end_drag()
+                return 0
+            if msg in (WM_CAPTURECHANGED, WM_CANCELMODE):
+                self._end_drag(release=False)
+                return 0
+            if msg == WM_MOUSEWHEEL:
+                delta = ctypes.c_short((int(wp) >> 16) & 0xFFFF).value
+                if delta != 0:
+                    self._set_zoom(1.12 if delta > 0 else 1.0 / 1.12)
+                return 0
+            if msg == WM_KEYDOWN:
+                vk = int(wp)
+                if vk == 0x1B:                 # Esc
+                    self.close()
+                    return 0
+                if vk == 0x25:                 # ←
+                    self._move_to(self.x - 12, self.y)
+                    return 0
+                if vk == 0x26:                 # ↑
+                    self._move_to(self.x, self.y - 12)
+                    return 0
+                if vk == 0x27:                 # →
+                    self._move_to(self.x + 12, self.y)
+                    return 0
+                if vk == 0x28:                 # ↓
+                    self._move_to(self.x, self.y + 12)
+                    return 0
+            if msg == WM_RBUTTONUP or msg == WM_LBUTTONDBLCLK:
+                self.close()
+                return 0
+            if msg == WM_SETCURSOR:
+                u32.SetCursor(u32.LoadCursorW(None, IDC_SIZEALL))
+                return 1
+            if msg == WM_CLOSE:
+                self.close()
+                return 0
+            if msg == WM_DESTROY:
+                _PRV_INST.pop(hwnd, None)
+                self._release_dib()
+                if getattr(self.app, '_preview_win', None) is self:
+                    self.app._preview_win = None
+                self.hwnd = None
+                return 0
+            return u32.DefWindowProcW(hwnd, msg, wp, lp)
+        except Exception as e:
+            log('预览窗异常: %r' % e)
             return u32.DefWindowProcW(hwnd, msg, wp, lp)
 
 
