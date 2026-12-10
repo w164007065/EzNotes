@@ -1,4 +1,4 @@
-# EzNotes
+# PeekRead
 
 **无边界悬浮阅读器 —— 把本地 EPUB / TXT 变成屏幕上一块安静的文字。**
 
@@ -12,7 +12,7 @@ Windows · 单文件免安装 · 纯本地、不联网
 
 ## 下载：三步就能用（不用懂电脑）
 
-**① 点这里下载** → [**EzNotes.exe**](../../raw/main/EzNotes.exe)（约 15 MB，只有一个文件）
+**① 点这里下载** → [**PeekRead.exe**](../../raw/main/PeekRead.exe)（约 15 MB，只有一个文件）
 
 **② 双击它**
 - 如果 Windows 弹出蓝色窗口写着"Windows 已保护你的电脑"：点 **更多信息** → **仍要运行**。没买数字签名的自编译程序都会这样提示，正常。
@@ -24,13 +24,13 @@ Windows · 单文件免安装 · 纯本地、不联网
 - 想调字号、底色、快捷键：同样右键图标，菜单里都有。
 - 用完退出：右键图标 → **退出**。
 
-> 不需要安装、不写注册表、不在任务栏占一格。想彻底卸载，删掉 `EzNotes.exe` 就行（配置在同目录的 `eznotes.json`，一起删掉即是全新状态）。
+> 不需要安装、不写注册表、不在任务栏占一格。想彻底卸载，删掉 `PeekRead.exe` 就行（配置在同目录的 `peekread.json`，一起删掉即是全新状态）。
 
 ---
 
 ## 为什么是"无边界悬浮"
 
-大多数阅读工具要么开一个新窗口、要么开一个新标签页，本质上都在**和你正在做的事抢屏幕**。EzNotes 换了个思路：它只是一块无边框的文字区域。
+大多数阅读工具要么开一个新窗口、要么开一个新标签页，本质上都在**和你正在做的事抢屏幕**。PeekRead 换了个思路：它只是一块无边框的文字区域。
 
 - **不影响办公**：没有标题栏、没有边框、不进任务栏、不打断输入焦点。写文档、看代码、开会共享屏幕时，它都可以待在角落，需要时扫一眼，不需要时几乎不存在。
 - **不影响界面**：默认浅色/夜间/米白/透明四种底色，透明模式下只剩文字浮在桌面上；窗口尺寸、行数、字号都能随手拖，塞进任何一块空余区域。
@@ -58,7 +58,7 @@ Windows · 单文件免安装 · 纯本地、不联网
 
 ```bash
 pip install -r requirements.txt
-python eznotes.py
+python peekread.py
 ```
 
 ### 打包成单文件 EXE
@@ -67,7 +67,7 @@ python eznotes.py
 build_exe.bat
 ```
 
-产物在 `dist/EzNotes.exe`，移动到任意目录即可使用（和 `eznotes.ico` 同一目录时优先用外部图标，否则用内置图标）。
+产物在 `dist/PeekRead.exe`，移动到任意目录即可使用（和 `peekread.ico` 同一目录时优先用外部图标，否则用内置图标）。
 
 ## 使用
 
@@ -88,7 +88,7 @@ build_exe.bat
 | `Ctrl+Alt+O` | 打开书籍 |
 | `Ctrl+Alt+Q` | 保存进度并退出 |
 
-全部热键都能在托盘菜单「快捷键设置」里逐项修改，改完写进 `eznotes.json`。如果某个热键被其他软件占用，日志 `eznotes.log` 会记下具体是哪几个，换一个即可。
+全部热键都能在托盘菜单「快捷键设置」里逐项修改，改完写进 `peekread.json`。如果某个热键被其他软件占用，日志 `peekread.log` 会记下具体是哪几个，换一个即可。
 
 ### 图片预览（Ctrl+R）
 
@@ -132,7 +132,7 @@ build_exe.bat
 
 ## 配置文件
 
-`eznotes.json` 和程序放在同一目录，纯文本，可以直接编辑或备份。主要字段：
+`peekread.json` 和程序放在同一目录，纯文本，可以直接编辑或备份。主要字段：
 
 | 字段 | 说明 |
 |---|---|
@@ -155,24 +155,24 @@ build_exe.bat
 目前只做 EPUB 和 TXT。这两种格式的排版信息足够干净，能保证中文避头尾和图片自适应；PDF 需要另一套渲染方案，暂不在计划内。
 
 **Q：会被老板/同事看到吗？**
-EzNotes 不采取"伪装"手段。如果确实需要临时隐藏，按老板键 `` ` `` 即可一键消失，再按一次回来，进度不受影响。是否在办公环境阅读、阅读什么内容，请自行判断并遵守所在单位的规定。
+PeekRead 不采取"伪装"手段。如果确实需要临时隐藏，按老板键 `` ` `` 即可一键消失，再按一次回来，进度不受影响。是否在办公环境阅读、阅读什么内容，请自行判断并遵守所在单位的规定。
 
 **Q：图片不显示？**
-部分 EPUB 的图片路径不规范，程序会跳过读不到的图片而不报错。可以在 `eznotes.log` 里看到具体文件名。
+部分 EPUB 的图片路径不规范，程序会跳过读不到的图片而不报错。可以在 `peekread.log` 里看到具体文件名。
 
 ## 与番茄小说下载器配合
 
-EzNotes 只负责"读"，**不提供任何下载功能**。它和下面这个项目配合使用体验最好：
+PeekRead 只负责"读"，**不提供任何下载功能**。它和下面这个项目配合使用体验最好：
 
-- [**Tomato-Novel-Downloader**](https://github.com/AstonChenDev/Tomato-Novel-Downloader) —— 把番茄小说导出为 EPUB / TXT，支持断点续传、搜索、Web UI、有声小说。下载完直接用它产出的文件在 EzNotes 里打开即可。
+- [**Tomato-Novel-Downloader**](https://github.com/AstonChenDev/Tomato-Novel-Downloader) —— 把番茄小说导出为 EPUB / TXT，支持断点续传、搜索、Web UI、有声小说。下载完直接用它产出的文件在 PeekRead 里打开即可。
 
-用法上没有耦合：EzNotes 不认识这个下载器，也不需要它。任何工具生成的 EPUB / TXT 都能打开。
+用法上没有耦合：PeekRead 不认识这个下载器，也不需要它。任何工具生成的 EPUB / TXT 都能打开。
 
-> 请遵守源项目的使用约定：下载内容仅供个人阅读，不要转载、不要再分发，读完请自行删除。EzNotes 不参与、也不鼓励任何超出个人阅读范围的使用。
+> 请遵守源项目的使用约定：下载内容仅供个人阅读，不要转载、不要再分发，读完请自行删除。PeekRead 不参与、也不鼓励任何超出个人阅读范围的使用。
 
 ## 致谢
 
-- 感谢 [**Tomato-Novel-Downloader**](https://github.com/AstonChenDev/Tomato-Novel-Downloader)（[@AstonChenDev](https://github.com/AstonChenDev)）及其上游 [fanqienovel-downloader](https://github.com/ying-ck/fanqienovel-downloader)。这个项目把番茄小说整理成干净的 EPUB / TXT，EzNotes 才有内容可读；本项目**不含其任何代码**，是独立的配套阅读端。
+- 感谢 [**Tomato-Novel-Downloader**](https://github.com/AstonChenDev/Tomato-Novel-Downloader)（[@AstonChenDev](https://github.com/AstonChenDev)）及其上游 [fanqienovel-downloader](https://github.com/ying-ck/fanqienovel-downloader)。这个项目把番茄小说整理成干净的 EPUB / TXT，PeekRead 才有内容可读；本项目**不含其任何代码**，是独立的配套阅读端。
 - 感谢 Python、[Pillow](https://python-pillow.org/) 与 Windows 原生 API —— 整个程序没有引入任何 GUI 框架，界面、排版、字体渲染都是自己画的。
 - 感谢所有提 issue、提 PR、帮忙测试的人。
 

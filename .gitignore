@@ -12,10 +12,13 @@ dist/
 *.spec
 
 # ---- 运行时生成（含个人阅读记录，不要提交） ----
-eznotes.json
-eznotes.json.bak
-eznotes.json.tmp
+peekread.json
+peekread.json.bak
+peekread.json.tmp
 *.log
+
+# ---- 本地备份（不进仓库） ----
+backup/
 
 # ---- 编辑器 ----
 .idea/
@@ -23,3 +26,7 @@ eznotes.json.tmp
 *.swp
 .DS_Store
 Thumbs.db
+
+# ---- 审查过程文件（不进仓库） ----
+Gemini审查_*.md
+导入Gemini*.py

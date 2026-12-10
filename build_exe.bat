@@ -3,7 +3,7 @@ chcp 65001 >nul
 cd /d "%~dp0"
 
 echo ============================================
-echo   EzNotes 打包脚本
+echo   PeekRead 打包脚本
 echo ============================================
 echo.
 
@@ -17,11 +17,11 @@ echo [2/3] 检查依赖
 if errorlevel 1 goto :fail
 
 echo [3/3] 打包单文件 EXE
-%PY% -m PyInstaller --noconfirm --clean --onefile --noconsole --name EzNotes --icon eznotes.ico --add-data "eznotes.ico;." eznotes.py
+%PY% -m PyInstaller --noconfirm --clean --onefile --noconsole --name PeekRead --icon peekread.ico --add-data "peekread.ico;." peekread.py
 if errorlevel 1 goto :fail
 
 echo.
-echo 打包完成: dist\EzNotes.exe
+echo 打包完成: dist\PeekRead.exe
 echo 把 exe 复制到任意目录双击即可运行，配置会生成在 exe 同目录。
 echo.
 pause
