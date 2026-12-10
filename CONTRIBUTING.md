@@ -1,5 +1,7 @@
 # 参与贡献
 
+**简体中文** · [English](CONTRIBUTING.en.md)
+
 感谢你愿意花时间改进 PeekRead。这个项目很小，规则也很简单。
 
 ## 提 Issue
