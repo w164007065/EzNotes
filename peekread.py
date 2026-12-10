@@ -20,6 +20,7 @@ PeekRead - 无边界悬浮阅读器 (Windows)
   鼠标滚轮                 翻页
   Ctrl+Alt+方向键          移动窗口 (轻点 3px, 按住持续加速)
   Ctrl+Alt+Shift+上/下     字号放大 / 缩小 (整条等比缩放)
+  Ctrl+Alt+= / Ctrl+Alt+-  增加 / 减少显示行数 (字号不变)
   Ctrl+Alt+L              切换底色
   Ctrl+Alt+P              锁定 / 解锁位置
   Ctrl+Alt+M              章节目录 (每 50 章一组折叠)
@@ -602,6 +603,138 @@ FONT_DEFAULT = FONT_CHOICES[0][0]
 LINE_GAPS = [1.0, 1.15, 1.3, 1.45, 1.6, 1.85, 2.1]
 ROW_CHOICES = [2, 3, 4, 5, 6, 8, 10, 12]
 
+# ================= 界面语言 (中文 / English) =================
+# 纯显示层翻译: 只作用于菜单/按钮/自绘文字等 UI 出口, 不触碰排版、锚点与正文。
+# 中文模式下 tr() 原样返回, 因此漏译或字典缺项都不会影响中文使用。
+_LANG = 'zh'
+
+_I18N_EN = {
+    # ---- 托盘菜单 / 快捷键动作名 ----
+    '上一页': 'Previous page',
+    '下一页': 'Next page',
+    '预览当前页图片': 'Preview image',
+    '上一章': 'Previous chapter',
+    '下一章': 'Next chapter',
+    '章节目录...': 'Chapters...',
+    '章节目录': 'Chapters',
+    '书库...': 'Library...',
+    '历史': 'History',
+    '底色': 'Theme',
+    '字体': 'Font',
+    '行距': 'Line spacing',
+    '行数': 'Rows',
+    '字号': 'Font size',
+    '快捷键设置': 'Hotkeys',
+    '锁定位置 (不可拖动)': 'Lock position',
+    '窗口置顶 (总在最前)': 'Always on top',
+    '打开书籍...': 'Open book...',
+    '打开书籍': 'Open book',
+    '隐藏': 'Hide',
+    '显示': 'Show',
+    '退出': 'Quit',
+    '文字白边 (透明底)': 'Text outline',
+    '增加行数': 'More rows',
+    '减少行数': 'Fewer rows',
+    '恢复默认快捷键...': 'Reset hotkeys...',
+    '未设置': 'Not set',
+    '老板键 (隐藏/显示)': 'Boss key (hide/show)',
+    '上移窗口': 'Move up',
+    '下移窗口': 'Move down',
+    '左移窗口': 'Move left',
+    '右移窗口': 'Move right',
+    '字号放大': 'Font larger',
+    '字号缩小': 'Font smaller',
+    '切换底色': 'Switch theme',
+    '锁定/解锁位置': 'Lock/unlock',
+    # ---- 动态模板 ----
+    '%d 行': '%d rows',
+    '当前行数 %d 行': 'Current: %d rows',
+    '当前字号 %d px': 'Current: %d px',
+    '%.2f 倍': '%.2fx',
+    '自定义行距... (当前 %.2f)': 'Custom spacing... (now %.2f)',
+    '· 第%d章': '· Ch.%d',
+    '⚠文件缺失': '⚠ file missing',
+    '第%d章 · 第%d页': 'Ch.%d · p.%d',
+    '在读 · ': 'Reading · ',
+    '已选 %d 本': '%d selected',
+    '第 %d 章 / 共 %d 章': 'Ch.%d / %d',
+    '第 %d-%d 章': 'Ch.%d-%d',
+    '%d 章': '%d ch.',
+    '%s 第 %d-%d 章  (%d章)': '%s Ch.%d-%d (%d)',
+    '当前: %s': 'Current: %s',
+    # ---- 主题 / 字色 / 字体名 ----
+    '透明(深字白边)': 'Transparent',
+    '米白': 'Cream',
+    '纯白': 'White',
+    '夜间': 'Dark',
+    '黑色': 'Black',
+    '白色': 'White',
+    '灰色': 'Gray',
+    '微软雅黑 (系统默认)': 'Microsoft YaHei (default)',
+    '等线': 'DengXian',
+    '黑体': 'SimHei',
+    '宋体': 'SimSun',
+    '楷体': 'KaiTi',
+    '仿宋': 'FangSong',
+    '思源黑体': 'Source Han Sans',
+    # ---- 书库窗口 ----
+    '书库': 'Library',
+    '0 本': '0 books',
+    '书库暂无书籍 · 右键托盘「打开书籍」添加':
+        'No books yet · right-click tray → Open book',
+    '！文件缺失 · 点击重定位': '! Missing · click to relocate',
+    '单击打开 · 长按卡片多选 · 滚轮翻页':
+        'Click to open · long-press to select · wheel to scroll',
+    '置顶所选': 'Pin',
+    '删除所选': 'Delete',
+    '取消': 'Cancel',
+    '确认删除?': 'Confirm?',
+    '确定': 'OK',
+    # ---- 章节窗口 ----
+    '0 章': '0 ch.',
+    '没有章节': 'No chapters',
+    '滚轮 / 拖动 滑动 · 点组名折叠 · 点章节跳转 · Esc 关闭':
+        'Wheel/drag to scroll · click group to fold · click chapter to jump · Esc to close',
+    # ---- 弹窗 ----
+    '暂无阅读记录': 'No history yet',
+    '点分组展开/折叠 · 双击章节跳转':
+        'Click group to expand · double-click to jump',
+    '章号': 'No.',
+    '跳转': 'Go',
+    '请按下新的组合键…（老板键可用单键 `，Esc 取消）':
+        'Press new hotkey... (single ` allowed; Esc to cancel)',
+    '请按下新的组合键…（需含 Ctrl/Alt/Shift，Esc 取消）':
+        'Press new hotkey... (Ctrl/Alt/Shift required; Esc to cancel)',
+    '恢复默认快捷键': 'Reset hotkeys',
+    '所有快捷键将恢复为出厂默认值，\n你自定义的按键会被覆盖。':
+        'All hotkeys will be restored to defaults.\nYour custom bindings will be overwritten.',
+    '恢复默认': 'Reset',
+    '设置快捷键 · ': 'Set hotkey · ',
+    # ---- 图片预览 ----
+    '图片预览': 'Image preview',
+    '图片解码失败': 'Image decode failed',
+    # ---- 文件对话框 ----
+    '书籍': 'Books',
+    '全部': 'All files',
+    '选择书籍 (EPUB / TXT)': 'Open book (EPUB / TXT)',
+}
+
+
+def set_lang(lang):
+    global _LANG
+    _LANG = 'en' if lang == 'en' else 'zh'
+
+
+def get_lang():
+    return _LANG
+
+
+def tr(s):
+    """把中文 UI 文案翻成当前语言; 无对应项则原样返回 (中文模式必然原样)。"""
+    if _LANG == 'en':
+        return _I18N_EN.get(s, s)
+    return s
+
 
 def _fonts_dir():
     return os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts')
@@ -615,7 +748,8 @@ def font_file(name):
             p = os.path.join(fd, fn)
             if os.path.exists(p):
                 return p
-    for fn in ('msyh.ttc', 'simhei.ttf', 'simsun.ttc'):
+    for fn in ('msyh.ttc', 'simhei.ttf', 'simsun.ttc',
+               'segoeui.ttf', 'arial.ttf'):
         p = os.path.join(fd, fn)
         if os.path.exists(p):
             return p
@@ -655,7 +789,8 @@ def menu_font_file():
         path = os.path.join(fd, fn)
     else:
         path = os.path.join(fd, 'msyh.ttc')
-        for fb in ('msyh.ttc', 'Deng.ttf', 'simhei.ttf', 'simsun.ttc'):
+        for fb in ('msyh.ttc', 'Deng.ttf', 'simhei.ttf', 'simsun.ttc',
+                   'segoeui.ttf', 'arial.ttf'):
             cand = os.path.join(fd, fb)
             if os.path.exists(cand):
                 path = cand
@@ -1382,6 +1517,8 @@ class App:
         'move_right': 'ctrl+alt+right',
         'font_up': 'ctrl+alt+shift+up',
         'font_down': 'ctrl+alt+shift+down',
+        'rows_up': 'ctrl+alt+=',
+        'rows_down': 'ctrl+alt+-',
         'theme': 'ctrl+alt+l',
         'lock': 'ctrl+alt+p',
         'chapters': 'ctrl+alt+m',
@@ -1391,7 +1528,8 @@ class App:
     }
     HK_ORDER = ['boss', 'next', 'prev', 'chap_next', 'chap_prev',
                 'move_up', 'move_down', 'move_left',
-                'move_right', 'font_up', 'font_down', 'theme', 'lock',
+                'move_right', 'font_up', 'font_down', 'rows_up', 'rows_down',
+                'theme', 'lock',
                 'chapters', 'preview', 'open', 'quit']
     HK_LABELS = {
         'boss': '老板键 (隐藏/显示)', 'next': '下一页', 'prev': '上一页',
@@ -1399,6 +1537,7 @@ class App:
         'move_up': '上移窗口', 'move_down': '下移窗口',
         'move_left': '左移窗口', 'move_right': '右移窗口',
         'font_up': '字号放大', 'font_down': '字号缩小',
+        'rows_up': '增加行数', 'rows_down': '减少行数',
         'theme': '切换底色', 'lock': '锁定/解锁位置',
         'chapters': '章节目录', 'preview': '预览当前页图片',
         'open': '打开书籍', 'quit': '退出',
@@ -1407,6 +1546,7 @@ class App:
     def __init__(self, mutex_handle=None):
         self.scale = dpi_scale()
         self.cfg = self._load_cfg()
+        set_lang(self.cfg.get('lang', 'zh'))   # 启动即同步全局语言状态
         self.hwnd = None
         self.hidden = False
         self.dg = None           # 拖动状态 (move / zoom / rows)
@@ -1452,7 +1592,7 @@ class App:
              'locked': False, 'show_pageno': True, 'ontop': True,
              'text_color': 'black', 'stroke_on': True,
              'hotkeys': dict(self.HOTKEYS_DEFAULT), 'books': {},
-             'library': {}, 'history': []}
+             'library': {}, 'history': [], 'lang': 'zh'}
         raw = {}
         if os.path.exists(CFG_FILE):
             try:
@@ -1510,6 +1650,8 @@ class App:
             d['text_color'] = 'black'
         d['stroke_on'] = bool(d.get('stroke_on', True))
         d['ontop'] = bool(d.get('ontop', True))
+        if d.get('lang') not in ('zh', 'en'):
+            d['lang'] = 'zh'
         return d
 
     def save_cfg(self):
@@ -1855,13 +1997,14 @@ class App:
             def build_theme():
                 sm = u32.CreatePopupMenu()
                 for i, key in enumerate(THEME_ORDER):
-                    add(sm, 310 + i, THEMES[key]['name'],
+                    add(sm, 310 + i, tr(THEMES[key]['name']),
                         checked=(self.cfg['theme'] == key))
                 add_sep(sm)
-                add(sm, 380, '文字白边 (透明底)',
+                add(sm, 380, tr('文字白边 (透明底)'),
                     checked=bool(self.cfg.get('stroke_on', True)))
                 for i, (key, label) in enumerate(TEXT_COLOR_ORDER):
-                    add(sm, 381 + i, label + '字',
+                    txt = tr(label) if _LANG == 'en' else label + '字'
+                    add(sm, 381 + i, txt,
                         checked=(self.cfg.get('text_color') == key))
                 return sm
 
@@ -1869,42 +2012,57 @@ class App:
                 sm = u32.CreatePopupMenu()
                 for i, (label, fn) in enumerate(FONT_CHOICES):
                     ok = os.path.exists(os.path.join(_fonts_dir(), fn))
-                    add(sm, 320 + i, label, checked=(self.cfg['font_family'] == label),
-                        enabled=ok)
+                    add(sm, 320 + i, tr(label),
+                        checked=(self.cfg['font_family'] == label), enabled=ok)
                 return sm
 
             def build_gap():
                 sm = u32.CreatePopupMenu()
                 cur = float(self.cfg['line_gap'])
                 for i, g in enumerate(LINE_GAPS):
-                    add(sm, 330 + i, '%.2f 倍' % g, checked=abs(cur - g) < 0.01)
+                    add(sm, 330 + i, tr('%.2f 倍') % g,
+                        checked=abs(cur - g) < 0.01)
                 add_sep(sm)
-                add(sm, 339, '自定义行距... (当前 %.2f)' % cur)
+                add(sm, 339, tr('自定义行距... (当前 %.2f)') % cur)
                 return sm
 
             def build_rows():
                 sm = u32.CreatePopupMenu()
+                add(sm, 348, tr('增加行数') + '\t' + self._hk_hint('rows_up'))
+                add(sm, 349, tr('减少行数') + '\t' + self._hk_hint('rows_down'))
+                add_sep(sm)
                 for i, r in enumerate(ROW_CHOICES):
-                    add(sm, 340 + i, '%d 行' % r, checked=(int(self.cfg['rows']) == r))
+                    add(sm, 340 + i, tr('%d 行') % r,
+                        checked=(int(self.cfg['rows']) == r))
+                add_sep(sm)
+                add(sm, 350, tr('当前行数 %d 行') % int(self.cfg['rows']),
+                    enabled=False)
                 return sm
 
             def build_font_size():
                 sm = u32.CreatePopupMenu()
-                add(sm, 351, '放大\t' + self._hk_hint('font_up'))
-                add(sm, 352, '缩小\t' + self._hk_hint('font_down'))
+                add(sm, 351, tr('放大') + '\t' + self._hk_hint('font_up'))
+                add(sm, 352, tr('缩小') + '\t' + self._hk_hint('font_down'))
                 add_sep(sm)
-                add(sm, 353, '当前字号 %d px' % self.cfg['font'], enabled=False)
+                add(sm, 353, tr('当前字号 %d px') % self.cfg['font'],
+                    enabled=False)
                 return sm
 
             def build_hotkeys():
                 sm = u32.CreatePopupMenu()
                 for i, name in enumerate(self.HK_ORDER):
                     spec = self.cfg['hotkeys'].get(name)
-                    label = '%s\t%s' % (self.HK_LABELS.get(name, name),
-                                        pretty_hotkey(spec) if spec else '未设置')
+                    label = '%s\t%s' % (tr(self.HK_LABELS.get(name, name)),
+                                        pretty_hotkey(spec) if spec else tr('未设置'))
                     add(sm, 390 + i, label)
                 add_sep(sm)
-                add(sm, 389, '恢复默认快捷键...')
+                add(sm, 389, tr('恢复默认快捷键...'))
+                return sm
+
+            def build_lang():
+                sm = u32.CreatePopupMenu()
+                add(sm, 700, '中文', checked=(_LANG == 'zh'))
+                add(sm, 701, 'English', checked=(_LANG == 'en'))
                 return sm
 
             def build_history():
@@ -1912,7 +2070,7 @@ class App:
                 lib = self.cfg.get('library', {})
                 self._hist_items = list(self.cfg.get('history', []))[:25]
                 if not self._hist_items:
-                    add(sm, 699, '暂无阅读记录', enabled=False)
+                    add(sm, 699, tr('暂无阅读记录'), enabled=False)
                 for i, p in enumerate(self._hist_items):
                     e = lib.get(p, {})
                     title = (e.get('title') or os.path.splitext(
@@ -1920,41 +2078,44 @@ class App:
                     prog = self.cfg.get('books', {}).get(p, {})
                     label = '%d. %s' % (i + 1, title[:24])
                     if not os.path.exists(p):
-                        label += '  ⚠文件缺失'
+                        label += '  ' + tr('⚠文件缺失')
                     elif 'chap' in prog:
-                        label += '  · 第%d章' % (int(prog['chap']) + 1)
+                        label += '  ' + tr('· 第%d章') % (int(prog['chap']) + 1)
                     add(sm, 600 + i, label)
                 return sm
 
             has = bool(self.book)
-            add(m, 201, '上一页\t' + self._hk_hint('prev'), enabled=has)
-            add(m, 202, '下一页\t' + self._hk_hint('next'), enabled=has)
-            add(m, 208, '预览当前页图片\t' + self._hk_hint('preview'), enabled=has)
+            add(m, 201, tr('上一页') + '\t' + self._hk_hint('prev'), enabled=has)
+            add(m, 202, tr('下一页') + '\t' + self._hk_hint('next'), enabled=has)
+            add(m, 208, tr('预览当前页图片') + '\t' + self._hk_hint('preview'),
+                enabled=has)
             add_sep(m)
-            add(m, 203, '上一章\t' + self._hk_hint('chap_prev'), enabled=has)
-            add(m, 204, '下一章\t' + self._hk_hint('chap_next'), enabled=has)
-            add(m, 207, '章节目录...\t' + self._hk_hint('chapters'), enabled=has)
+            add(m, 203, tr('上一章') + '\t' + self._hk_hint('chap_prev'), enabled=has)
+            add(m, 204, tr('下一章') + '\t' + self._hk_hint('chap_next'), enabled=has)
+            add(m, 207, tr('章节目录...') + '\t' + self._hk_hint('chapters'),
+                enabled=has)
             add_sep(m)
-            add(m, 206, '书库...')
-            add_sub(m, '历史', build_history)
+            add(m, 206, tr('书库...'))
+            add_sub(m, tr('历史'), build_history)
             add_sep(m)
-            add_sub(m, '底色', build_theme)
-            add_sub(m, '字体', build_font)
-            add_sub(m, '行距', build_gap)
-            add_sub(m, '行数', build_rows)
-            add_sub(m, '字号', build_font_size)
+            add_sub(m, tr('底色'), build_theme)
+            add_sub(m, tr('字体'), build_font)
+            add_sub(m, tr('行距'), build_gap)
+            add_sub(m, tr('行数'), build_rows)
+            add_sub(m, tr('字号'), build_font_size)
             add_sep(m)
-            add_sub(m, '快捷键设置', build_hotkeys, enabled=True)
+            add_sub(m, tr('快捷键设置'), build_hotkeys, enabled=True)
+            add_sub(m, 'Language', build_lang)
             add_sep(m)
-            add(m, 360, '锁定位置 (不可拖动)\t' + self._hk_hint('lock'),
+            add(m, 360, tr('锁定位置 (不可拖动)') + '\t' + self._hk_hint('lock'),
                 checked=bool(self.cfg.get('locked')))
-            add(m, 361, '窗口置顶 (总在最前)',
+            add(m, 361, tr('窗口置顶 (总在最前)'),
                 checked=bool(self.cfg.get('ontop', True)))
-            add(m, 371, '打开书籍...\t' + self._hk_hint('open'))
+            add(m, 371, tr('打开书籍...') + '\t' + self._hk_hint('open'))
             add_sep(m)
             boss_h = self._hk_hint('boss')
-            add(m, 373, ('显示\t' if self.hidden else '隐藏\t') + boss_h)
-            add(m, 374, '退出\t' + self._hk_hint('quit'))
+            add(m, 373, (tr('显示') if self.hidden else tr('隐藏')) + '\t' + boss_h)
+            add(m, 374, tr('退出') + '\t' + self._hk_hint('quit'))
             pt = POINT()
             u32.GetCursorPos(ctypes.byref(pt))
             u32.SetForegroundWindow(self.hwnd)
@@ -2494,6 +2655,10 @@ class App:
             self.ask_line_gap()
         elif 340 <= mid < 340 + len(ROW_CHOICES):
             self.set_rows(ROW_CHOICES[mid - 340])
+        elif mid == 348:
+            self.set_rows(int(self.cfg['rows']) + 1)
+        elif mid == 349:
+            self.set_rows(int(self.cfg['rows']) - 1)
         elif mid == 351:
             self.font_step(1)
         elif mid == 352:
@@ -2508,6 +2673,10 @@ class App:
             self.edit_hotkey(self.HK_ORDER[mid - 390])
         elif mid == 389:
             self.reset_hotkeys()
+        elif mid == 700:
+            self._set_lang('zh')
+        elif mid == 701:
+            self._set_lang('en')
         elif mid == 380:
             self.cfg['stroke_on'] = not bool(self.cfg.get('stroke_on', True))
             self.save_cfg()
@@ -2557,7 +2726,10 @@ class App:
         self.set_line_gap(g)
 
     def set_rows(self, n):
-        self.cfg['rows'] = max(1, min(40, int(n)))
+        n = max(1, min(40, int(n)))
+        if n == int(self.cfg['rows']):
+            return          # 已在上下限，避免空跑写盘与重排
+        self.cfg['rows'] = n
         self.save_cfg()
         self.apply_geometry()
 
@@ -2598,13 +2770,13 @@ class App:
         self._register_hotkeys()
 
     def edit_hotkey(self, name):
-        label = self.HK_LABELS.get(name, name)
+        label = tr(self.HK_LABELS.get(name, name))
         cur = self.cfg['hotkeys'].get(name) or ''
         self._unregister_hotkeys()
         try:
             spec = MiniDialog.capture_hotkey(
-                self.hwnd, '设置快捷键 · ' + label,
-                '当前: %s' % (pretty_hotkey(cur) if cur else '未设置'),
+                self.hwnd, tr('设置快捷键 · ') + label,
+                tr('当前: %s') % (pretty_hotkey(cur) if cur else tr('未设置')),
                 allow_bare=(name == 'boss'), scale=self.scale)
             if not spec:
                 return
@@ -2631,16 +2803,27 @@ class App:
             self._register_hotkeys()
 
     def reset_hotkeys(self):
-        if MiniDialog.confirm(self.hwnd, '恢复默认快捷键',
-                              '所有快捷键将恢复为出厂默认值，\n'
-                              '你自定义的按键会被覆盖。',
-                              [(1, '恢复默认'), (2, '取消')],
+        if MiniDialog.confirm(self.hwnd, tr('恢复默认快捷键'),
+                              tr('所有快捷键将恢复为出厂默认值，\n'
+                                 '你自定义的按键会被覆盖。'),
+                              [(1, tr('恢复默认')), (2, tr('取消'))],
                               scale=self.scale) != 1:
             return
         self.cfg['hotkeys'] = dict(self.HOTKEYS_DEFAULT)
         self.save_cfg()
         self._reregister_hotkeys()
         self.notify('已恢复默认快捷键')
+
+    def _set_lang(self, lang):
+        """切换界面语言: 存盘 + 关闭已开的自绘窗口(下次打开即新语言), 不主动重弹菜单"""
+        self.cfg['lang'] = 'en' if lang == 'en' else 'zh'
+        set_lang(self.cfg['lang'])
+        self.save_cfg()
+        for attr in ('_chap_win', '_lib_win'):
+            w = getattr(self, attr, None)
+            if w and getattr(w, 'hwnd', None) and u32.IsWindow(w.hwnd):
+                u32.PostMessageW(w.hwnd, WM_CLOSE, 0, 0)
+        self.refresh()
 
     # ---- 拖动 / 缩放 ----
     def _cancel_active_gestures(self):
@@ -2796,6 +2979,10 @@ class App:
             self.font_step(1)
         elif name == 'font_down':
             self.font_step(-1)
+        elif name == 'rows_up':
+            self.set_rows(int(self.cfg['rows']) + 1)
+        elif name == 'rows_down':
+            self.set_rows(int(self.cfg['rows']) - 1)
         elif name == 'open':
             self.pick_book()
         elif name == 'quit':
@@ -2855,8 +3042,8 @@ class App:
         return buf.value or None
 
     def pick_book(self):
-        path = self.file_dialog('书籍\0*.epub;*.txt\0全部\0*.*\0',
-                                '选择书籍 (EPUB / TXT)')
+        filt = '%s\0*.epub;*.txt\0%s\0*.*\0' % (tr('书籍'), tr('全部'))
+        path = self.file_dialog(filt, tr('选择书籍 (EPUB / TXT)'))
         if not path:
             return
         try:
@@ -3026,7 +3213,7 @@ class LibraryWindow:
         x = max(vl, min(pt.x - w + int(24 * self.scale), vr - w))
         y = max(vt, min(pt.y - h + int(24 * self.scale), vb - h))
         self.hwnd = u32.CreateWindowExW(
-            WS_EX_TOPMOST | WS_EX_TOOLWINDOW, 'PeekReadLibWnd', '书库',
+            WS_EX_TOPMOST | WS_EX_TOOLWINDOW, 'PeekReadLibWnd', tr('书库'),
             WS_POPUP | WS_CLIPCHILDREN, x, y, w, h, self.app.hwnd, None,
             k32.GetModuleHandleW(None), None)
         if not self.hwnd:
@@ -3051,7 +3238,7 @@ class LibraryWindow:
         bw = (w - 2 * self.PAD - 2 * gap) // 3
         bh = int(round(30 * s))
         hfont = get_ui_hfont(s)
-        specs = [(21, '置顶所选'), (22, '删除所选'), (23, '取消')]
+        specs = [(21, tr('置顶所选')), (22, tr('删除所选')), (23, tr('取消'))]
         for i, (cid, label) in enumerate(specs):
             hh = u32.CreateWindowExW(
                 0, 'BUTTON', label, WS_CHILD | WS_TABSTOP,
@@ -3144,7 +3331,7 @@ class LibraryWindow:
             self.del_confirm = False
             hh = self.btns.get(22)
             if hh:
-                u32.SetWindowTextW(hh, '删除所选')
+                u32.SetWindowTextW(hh, tr('删除所选'))
 
     # ---- 绘制 ----
     def _render(self):
@@ -3166,21 +3353,24 @@ class LibraryWindow:
             rng = '%d-%d / %d' % (min(self.scroll + 1, total),
                                   min(self.scroll + self.VISIBLE, total), total)
         else:
-            rng = '0 本'
-        dr.text((self.PAD, self.PAD), '书库', font=f_head,
+            rng = tr('0 本')
+        title_txt = tr('书库')
+        dr.text((self.PAD, self.PAD), title_txt, font=f_head,
                 fill=(240, 243, 248, 255))
-        dr.text((self.PAD + int(round(40 * s)), self.PAD + int(round(3 * s))),
+        # 标题宽度动态换算, 避免英文 'Library' 更宽时压住右侧计数
+        tx = self.PAD + int(round(f_head.getlength(title_txt))) + int(round(10 * s))
+        dr.text((tx, self.PAD + int(round(3 * s))),
                 rng, font=f_sub, fill=(154, 162, 176, 255))
         if self.multi:
             dr.text((w - self.PAD - int(round(70 * s)), self.PAD + int(round(2 * s))),
-                    '已选 %d 本' % len(self.sel), font=f_btn,
+                    tr('已选 %d 本') % len(self.sel), font=f_btn,
                     fill=(120, 178, 255, 255))
         sep_y = self._list_top() - int(round(6 * s))
         dr.line([self.PAD, sep_y, w - self.PAD, sep_y], fill=(50, 54, 64, 255))
 
         # 空书库提示
         if total == 0:
-            msg = '书库暂无书籍 · 右键托盘「打开书籍」添加'
+            msg = tr('书库暂无书籍 · 右键托盘「打开书籍」添加')
             mw = f_sub.getlength(msg)
             dr.text(((w - mw) / 2, self._list_top() + self._list_h() // 2 - int(8 * s)),
                     msg, font=f_sub, fill=(140, 148, 162, 255))
@@ -3255,12 +3445,12 @@ class LibraryWindow:
                         font=f_title, fill=(248, 250, 252, 255))
             prog = self.app.cfg.get('books', {}).get(path) or entry.get('last') or {}
             if not os.path.exists(path):
-                sub, sc = '！文件缺失 · 点击重定位', (255, 174, 118, 255)
+                sub, sc = tr('！文件缺失 · 点击重定位'), (255, 174, 118, 255)
             elif 'chap' in prog:
-                sub = '第%d章 · 第%d页' % (int(prog['chap']) + 1,
-                                          int(prog.get('page', 0)) + 1)
+                sub = tr('第%d章 · 第%d页') % (int(prog['chap']) + 1,
+                                             int(prog.get('page', 0)) + 1)
                 if is_cur:
-                    sub = '在读 · ' + sub
+                    sub = tr('在读 · ') + sub
                 sc = (158, 196, 246, 255) if is_cur else (178, 184, 198, 255)
             else:
                 sub = (os.path.splitext(path)[1].upper().lstrip('.') or 'BOOK')
@@ -3285,7 +3475,7 @@ class LibraryWindow:
         fy = h - self.PAD - self.FOOTER + int(round(12 * s))
         if not self.multi:
             dr.text((self.PAD + 2, fy),
-                    '单击打开 · 长按卡片多选 · 滚轮翻页', font=f_sub,
+                    tr('单击打开 · 长按卡片多选 · 滚轮翻页'), font=f_sub,
                     fill=(146, 154, 168, 255))
         return img
 
@@ -3355,7 +3545,7 @@ class LibraryWindow:
             self.del_confirm = True
             hh = self.btns.get(22)
             if hh:
-                u32.SetWindowTextW(hh, '确认删除?')
+                u32.SetWindowTextW(hh, tr('确认删除?'))
             return
         paths = [self.items[idx] for idx in sorted(self.sel)
                  if 0 <= idx < len(self.items)]
@@ -3613,7 +3803,7 @@ class ChapterWindow:
         x = max(vl, min(pt.x - w // 2, vr - w))
         y = max(vt, min(pt.y - h // 3, vb - h))
         self.hwnd = u32.CreateWindowExW(
-            WS_EX_TOPMOST | WS_EX_TOOLWINDOW, 'PeekReadChapWnd', '章节目录',
+            WS_EX_TOPMOST | WS_EX_TOOLWINDOW, 'PeekReadChapWnd', tr('章节目录'),
             WS_POPUP | WS_CLIPCHILDREN, x, y, w, h, self.app.hwnd, None,
             k32.GetModuleHandleW(None), None)
         if not self.hwnd:
@@ -3738,12 +3928,15 @@ class ChapterWindow:
         f_sub = menu_font(11.5 * s)
         f_row = menu_font(12.5 * s)
         cur = self.app.chap
-        dr.text((self.PAD, self.PAD), '章节目录', font=f_head, fill=(240, 243, 248, 255))
+        chap_title = tr('章节目录')
+        dr.text((self.PAD, self.PAD), chap_title, font=f_head,
+                fill=(240, 243, 248, 255))
         if self.total:
-            rng = '第 %d 章 / 共 %d 章' % (min(cur + 1, self.total), self.total)
+            rng = tr('第 %d 章 / 共 %d 章') % (min(cur + 1, self.total), self.total)
         else:
-            rng = '0 章'
-        dr.text((self.PAD + int(round(66 * s)), self.PAD + int(round(3 * s))),
+            rng = tr('0 章')
+        tx = self.PAD + int(round(f_head.getlength(chap_title))) + int(round(10 * s))
+        dr.text((tx, self.PAD + int(round(3 * s))),
                 rng, font=f_sub, fill=(154, 162, 176, 255))
         sep_y = self._list_top() - int(round(6 * s))
         dr.line([self.PAD, sep_y, w - self.PAD, sep_y], fill=(50, 54, 64, 255))
@@ -3752,7 +3945,7 @@ class ChapterWindow:
         list_h = self._list_h()
         if self.total == 0:
             dr.text((self.PAD + 4, top + list_h // 2 - int(8 * s)),
-                    '没有章节', font=f_sub, fill=(140, 148, 162, 255))
+                    tr('没有章节'), font=f_sub, fill=(140, 148, 162, 255))
         else:
             # 行内容画在独立画布上再贴回, 滚到边界时自动裁掉半行
             rows = self._rows()
@@ -3786,9 +3979,9 @@ class ChapterWindow:
                         bd.polygon([(cx - t // 2, cy - t), (cx - t // 2, cy + t),
                                     (cx + t, cy)], fill=(174, 188, 210, 255))
                     bd.text((self.PAD + int(round(22 * s)), y + int(round(4 * s))),
-                            '第 %d-%d 章' % (a + 1, b), font=f_row,
+                            tr('第 %d-%d 章') % (a + 1, b), font=f_row,
                             fill=(208, 216, 230, 255))
-                    cnt = '%d 章' % (b - a)
+                    cnt = tr('%d 章') % (b - a)
                     bd.text((w - self.PAD - int(round(10 * s)) - f_sub.getlength(cnt),
                              y + int(round(5 * s))), cnt, font=f_sub,
                             fill=(146, 154, 168, 255))
@@ -3833,7 +4026,8 @@ class ChapterWindow:
                 dr.rounded_rectangle([bx1 - bw, bar_y, bx1, bar_y + bar_h], 2,
                                      fill=(124, 132, 148, 210))
         fy = h - self.PAD - self.FOOTER + int(round(6 * s))
-        dr.text((self.PAD, fy), '滚轮 / 拖动 滑动 · 点组名折叠 · 点章节跳转 · Esc 关闭',
+        dr.text((self.PAD, fy),
+                tr('滚轮 / 拖动 滑动 · 点组名折叠 · 点章节跳转 · Esc 关闭'),
                 font=f_sub, fill=(146, 154, 168, 255))
         return img
 
@@ -3974,7 +4168,8 @@ class MiniDialog:
     # ---- 对外入口 ----
     @classmethod
     def chapters(cls, owner, titles, cur=0, hint='', scale=1.0):
-        d = cls(owner, ('章节目录 · ' + hint) if hint else '章节目录', scale=scale)
+        d = cls(owner, (tr('章节目录') + ' · ' + hint) if hint else tr('章节目录'),
+                scale=scale)
         d.mode = 'chapters'
         d.items = list(titles)
         d.cur = cur
@@ -4074,20 +4269,20 @@ class MiniDialog:
             cw, ch = cr.right - cr.left, cr.bottom - cr.top
 
             if is_chap:
-                self._child('STATIC', '点分组展开/折叠 · 双击章节跳转', 0,
+                self._child('STATIC', tr('点分组展开/折叠 · 双击章节跳转'), 0,
                             self._s(14), self._s(10), cw - self._s(28), self._s(20), 10)
                 self.h_list = self._child('LISTBOX', '',
                                           WS_BORDER | WS_VSCROLL | WS_TABSTOP | 0x1,
                                           self._s(14), self._s(34),
                                           cw - self._s(28), ch - self._s(92), 12)
-                self._child('STATIC', '章号', 0, self._s(14), ch - self._s(44),
+                self._child('STATIC', tr('章号'), 0, self._s(14), ch - self._s(44),
                             self._s(40), self._s(22), 15)
                 self.h_edit = self._child('EDIT', '', ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP,
                                           self._s(58), ch - self._s(46),
                                           self._s(80), self._s(26), 11)
-                self._child('BUTTON', '跳转', WS_TABSTOP | 0x1,
+                self._child('BUTTON', tr('跳转'), WS_TABSTOP | 0x1,
                             cw - self._s(200), ch - self._s(46), self._s(86), self._s(30), 13)
-                self._child('BUTTON', '取消', WS_TABSTOP,
+                self._child('BUTTON', tr('取消'), WS_TABSTOP,
                             cw - self._s(104), ch - self._s(46), self._s(86), self._s(30), 14)
                 self._fill()
             elif is_confirm:
@@ -4107,11 +4302,11 @@ class MiniDialog:
             elif is_hotkey:
                 self._child('STATIC', self.hint, 0, self._s(16), self._s(20),
                             cw - self._s(32), self._s(24), 10)
-                tip = '请按下新的组合键…（老板键可用单键 `，Esc 取消）' if self.allow_bare \
-                    else '请按下新的组合键…（需含 Ctrl/Alt/Shift，Esc 取消）'
+                tip = tr('请按下新的组合键…（老板键可用单键 `，Esc 取消）') if self.allow_bare \
+                    else tr('请按下新的组合键…（需含 Ctrl/Alt/Shift，Esc 取消）')
                 self._child('STATIC', tip, 0, self._s(16), self._s(56),
                             cw - self._s(32), self._s(28), 16)
-                self._child('BUTTON', '取消', WS_TABSTOP,
+                self._child('BUTTON', tr('取消'), WS_TABSTOP,
                             cw - self._s(104), ch - self._s(46), self._s(86), self._s(30), 14)
             else:
                 self._child('STATIC', self.hint, 0, self._s(16), self._s(16),
@@ -4120,9 +4315,9 @@ class MiniDialog:
                                           ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP,
                                           self._s(16), self._s(46),
                                           cw - self._s(32), self._s(28), 11)
-                self._child('BUTTON', '确定', WS_TABSTOP | 0x1,
+                self._child('BUTTON', tr('确定'), WS_TABSTOP | 0x1,
                             cw - self._s(200), ch - self._s(46), self._s(86), self._s(30), 13)
-                self._child('BUTTON', '取消', WS_TABSTOP,
+                self._child('BUTTON', tr('取消'), WS_TABSTOP,
                             cw - self._s(104), ch - self._s(46), self._s(86), self._s(30), 14)
 
             u32.ShowWindow(self.hwnd, 8)
@@ -4198,7 +4393,7 @@ class MiniDialog:
             end = min(start + self.group_size, n) - 1
             g = start // self.group_size
             mark = '▶' if g in self.collapsed else '▼'
-            self._lb_add('%s 第 %d-%d 章  (%d章)' %
+            self._lb_add(tr('%s 第 %d-%d 章  (%d章)') %
                          (mark, start + 1, end + 1, end - start + 1))
             self.filtered.append(-(g + 1))
             if g not in self.collapsed:
@@ -4362,7 +4557,7 @@ class ImagePreviewWindow:
         self.x = self.y = 0
         src = app.book.image(name, 100000000, cache=False)   # 原始分辨率, 不占书籍缩略图 LRU 缓存
         if src is None:
-            raise ValueError('图片解码失败')
+            raise ValueError(tr('图片解码失败'))
         if src.mode != 'RGBA':
             src = src.convert('RGBA')
         # 超大图先降一档做"工作副本", 缩放才跟手 (显示上限 MAX_SIDE 足够)
@@ -4583,7 +4778,7 @@ class ImagePreviewWindow:
         self._ensure_class()
         self.hwnd = u32.CreateWindowExW(
             WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
-            'PeekReadImgPreview', '图片预览', WS_POPUP,
+            'PeekReadImgPreview', tr('图片预览'), WS_POPUP,
             0, 0, 16, 16, None, None, k32.GetModuleHandleW(None), None)
         if not self.hwnd:
             raise OSError('预览窗口创建失败 err=%d' % ctypes.get_last_error())
